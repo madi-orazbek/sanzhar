@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FortZone Market — Шуточная витрина</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Анимированный фон (canvas с частицами) -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Предупреждение — пародийный проект -->
+  <div class="warning-banner">
+    ⚠️ Это фан-проект. Реальные аккаунты не продаются. Все данные вымышлены.
+  </div>
+
+  <!-- Навбар -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">FortZone <span class="logo-accent">Market</span></span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-outline" onclick="scrollToCatalog()">📋 Каталог</button>
+      <button class="btn btn-outline" onclick="openCart()">
+        🛒 Корзина <span class="cart-badge" id="cart-badge">0</span>
+      </button>
+      <button class="btn btn-primary" onclick="showRandomAccount()">🎲 Случайный</button>
+    </div>
+  </nav>
+
+  <!-- Главный баннер -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">FortZone <span class="gradient-text">Market</span></h1>
+      <p class="hero-subtitle">Шуточная витрина игровых аккаунтов</p>
+      <p class="hero-desc">Найди свой идеальный (несуществующий) аккаунт мечты</p>
+      <div class="hero-buttons">
+        <button class="btn btn-hero-primary" onclick="scrollToCatalog()">🎮 Смотреть каталог</button>
+        <button class="btn btn-hero-secondary" onclick="showRandomAccount()">🎲 Удивить меня</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-number" id="stat-total">14</span>
+        <span class="stat-label">Аккаунтов</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">∞</span>
+        <span class="stat-label">Шуток</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">0₽</span>
+        <span class="stat-label">Реальных продаж</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Каталог -->
+  <section class="catalog" id="catalog">
+    <div class="container">
+      <h2 class="section-title">🎯 Каталог аккаунтов</h2>
+
+      <!-- Панель фильтров и поиска -->
+      <div class="filters-bar">
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="🔍 Поиск по названию..."
+            oninput="applyFilters()"
+          />
+        </div>
+        <div class="filter-group">
+          <select id="rarity-filter" onchange="applyFilters()">
+            <option value="">✨ Все редкости</option>
+            <option value="Common">Common</option>
+            <option value="Rare">Rare</option>
+            <option value="Epic">Epic</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Mythic">Mythic</option>
+          </select>
+          <select id="sort-select" onchange="applyFilters()">
+            <option value="default">📊 Сортировка</option>
+            <option value="price-asc">💰 Цена ↑</option>
+            <option value="price-desc">💰 Цена ↓</option>
+            <option value="level-desc">⭐ Уровень ↓</option>
+            <option value="skins-desc">👗 Скины ↓</option>
+          </select>
+          <div class="price-filter">
+            <label>До: <span id="price-label">200 000</span> V-Bucks</label>
+            <input
+              type="range"
+              id="price-range"
+              min="0"
+              max="200000"
+              value="200000"
+              step="1000"
+              oninput="applyFilters()"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Сетка карточек -->
+      <div class="cards-grid" id="cards-grid"></div>
+
+      <!-- Сообщение при отсутствии результатов -->
+      <div class="no-results" id="no-results" style="display:none;">
+        <p>😔 Ничего не найдено. Попробуй изменить фильтры.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== БОКОВАЯ ПАНЕЛЬ КОРЗИНЫ ===== -->
+  <div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+  <div class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+      <h3>🛒 Корзина</h3>
+      <button class="btn-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-total">Итого: <span id="cart-total">0</span> V-Bucks</div>
+      <button class="btn btn-danger" onclick="clearCart()">🗑️ Очистить корзину</button>
+      <button class="btn btn-hero-primary" onclick="checkout()">💳 Оформить заказ</button>
+    </div>
+  </div>
+
+  <!-- ===== МОДАЛЬНОЕ ОКНО: ПОДРОБНЕЕ ===== -->
+  <div class="modal-overlay" id="detail-overlay" onclick="closeDetail()">
+    <div class="modal detail-modal" onclick="event.stopPropagation()">
+      <button class="btn-close" onclick="closeDetail()">✕</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- ===== МОДАЛЬНОЕ ОКНО: СЛУЧАЙНЫЙ АККАУНТ ===== -->
+  <div class="modal-overlay" id="random-overlay" onclick="closeRandom()">
+    <div class="modal random-modal" onclick="event.stopPropagation()">
+      <button class="btn-close" onclick="closeRandom()">✕</button>
+      <h2 class="modal-title">🎲 Аккаунт дня</h2>
+      <div id="random-content"></div>
+    </div>
+  </div>
+
+  <!-- ===== МОДАЛЬНОЕ ОКНО: ОФОРМЛЕНИЕ (ШУТКА) ===== -->
+  <div class="modal-overlay" id="checkout-overlay" onclick="closeCheckout()">
+    <div class="modal checkout-modal" onclick="event.stopPropagation()">
+      <div class="checkout-emoji">😄</div>
+      <h2>Заказ невозможен!</h2>
+      <p>Это фан-проект. Здесь нельзя купить реальные аккаунты.</p>
+      <p>Но твой вкус — безупречен! 🏆</p>
+      <button class="btn btn-hero-primary" onclick="closeCheckout()">Хорошо, понял!</button>
+    </div>
+  </div>
+
+  <!-- Контейнер для конфетти -->
+  <div id="confetti-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
